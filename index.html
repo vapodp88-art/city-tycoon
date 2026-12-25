@@ -1,50 +1,549 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101827">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101225">
+
 <title>CITY TYCOON</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
-:root{color-scheme:dark;--bg:#101827;--panel:#1b293b;--muted:#9aabc0;--accent:#56d6a0;--gold:#ffd166}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#142238,#0c1320);color:#f5f7fb;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-main{max-width:560px;margin:auto;padding:20px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center}.logo{font-weight:900;letter-spacing:1px;font-size:23px}.tag{color:var(--muted);font-size:12px}
-.hero,.panel,.business{background:var(--panel);border:1px solid #2b3c52;border-radius:18px;padding:17px;margin-top:15px;box-shadow:0 10px 30px #0002}
-.hero{text-align:center;background:linear-gradient(145deg,#1d3850,#1b293b)}.balance{font-size:36px;font-weight:900;color:var(--gold);margin:7px}.income{color:var(--accent);font-weight:700}
-button{border:0;border-radius:13px;padding:13px 16px;font-weight:800;font-size:15px;cursor:pointer;background:var(--accent);color:#10251e;width:100%;margin-top:12px}
-button:disabled{opacity:.45;cursor:not-allowed}.section{font-size:18px;font-weight:850;margin:22px 2px 8px}.business{display:flex;gap:12px;align-items:center}.emoji{font-size:30px;width:44px;text-align:center}.info{flex:1;min-width:0}.name{font-weight:800}.desc{font-size:12px;color:var(--muted);margin-top:4px}.price{font-weight:800;color:var(--gold);font-size:14px}.buy{width:auto;min-width:90px;padding:10px;font-size:13px;margin:0}.stats{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:10px}
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:linear-gradient(160deg,#17132e,#090d19);
+ color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+
+main{
+ max-width:550px;
+ margin:auto;
+ padding:18px;
+}
+
+.logo{
+ font-size:26px;
+ font-weight:900;
+ letter-spacing:2px;
+ color:#f6cb70;
+}
+
+.profile{
+ background:#201c38;
+ border:1px solid #493771;
+ border-radius:18px;
+ padding:16px;
+ margin-top:18px;
+ overflow-wrap:anywhere;
+}
+
+.hero{
+ background:linear-gradient(135deg,#402573,#192b46);
+ border:1px solid #7251a3;
+ border-radius:24px;
+ padding:22px;
+ margin-top:16px;
+ text-align:center;
+}
+
+.balance{
+ font-size:36px;
+ font-weight:900;
+ color:#ffda80;
+ margin:14px 0;
+ overflow-wrap:anywhere;
+}
+
+.income{
+ color:#65efb5;
+ font-weight:bold;
+}
+
+button{
+ background:linear-gradient(135deg,#9565f9,#6734ce);
+ color:white;
+ border:none;
+ border-radius:13px;
+ padding:14px;
+ font-weight:bold;
+ font-size:15px;
+ cursor:pointer;
+}
+
+button:active{
+ transform:scale(.97);
+}
+
+button:disabled{
+ opacity:.4;
+ cursor:not-allowed;
+}
+
+#work{
+ width:100%;
+ margin-top:18px;
+}
+
+.business{
+ background:#1b2035;
+ border:1px solid #303853;
+ border-radius:18px;
+ padding:14px;
+ margin-bottom:12px;
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+
+.icon{font-size:30px}
+
+.info{
+ flex:1;
+ min-width:0;
+}
+
+.name{
+ font-size:16px;
+ font-weight:bold;
+}
+
+.desc{
+ font-size:12px;
+ color:#aab5cd;
+ margin-top:6px;
+ line-height:1.5;
+}
+
+.price{
+ color:#f5ce75;
+ font-weight:bold;
+ font-size:14px;
+ margin-bottom:6px;
+ overflow-wrap:anywhere;
+}
+
+.stats{
+ display:flex;
+ justify-content:space-between;
+ margin-top:16px;
+ font-size:13px;
+ color:#c2c7dc;
+}
+
+.section{
+ font-size:20px;
+ font-weight:bold;
+ margin:24px 0 15px;
+}
+
+#player{
+ font-size:18px;
+ font-weight:bold;
+}
+
+#status{
+ color:#b6c4df;
+ font-size:13px;
+ margin-top:8px;
+}
+
+#cloudBalance{
+ color:#ffda80;
+ margin-top:8px;
+ font-weight:bold;
+}
+
+#retry{
+ margin-top:12px;
+}
+
+.purchase{
+ max-width:40%;
+ text-align:right;
+}
+
+.footer{
+ text-align:center;
+ color:#929ab3;
+ font-size:12px;
+ padding:25px 0;
+ line-height:1.6;
+}
 </style>
 </head>
-<body><main>
-<div class="top"><div class="logo">🏙️ CITY TYCOON</div><div class="tag">ТВОЙ ГОРОД — ТВОИ ПРАВИЛА</div></div>
-<section class="hero"><div class="tag">ТВОЙ КАПИТАЛ</div><div class="balance" id="money">₽500</div><div class="income" id="income">+₽0 / сек</div><button id="work">💼 Подработать +₽25</button><div class="stats"><span id="owned">Бизнесов: 0</span><span id="level">Уровень города: 1</span></div></section>
-<div class="section">🏗️ Покупай бизнесы</div><div id="businesses"></div>
-<div class="panel"><b>💡 Как играть</b><p class="desc">Нажимай «Подработать», покупай предприятия и получай пассивный доход. Даже когда игра закрыта, город продолжает приносить прибыль (до 8 часов).</p></div>
+
+<body>
+<main>
+
+<div class="logo">🏙️ CITY TYCOON</div>
+
+<div class="profile">
+ <div id="player">👤 Загрузка профиля...</div>
+ <div id="status">Подключение к Telegram...</div>
+ <div id="cloudBalance"></div>
+ <button id="retry" hidden>Повторить вход</button>
+</div>
+
+<div class="hero">
+ <div>КАПИТАЛ ГОРОДА</div>
+ <div class="balance" id="money">500 CT</div>
+ <div class="income" id="income">+0 CT / сек</div>
+
+ <button id="work">💼 Подработать +25 CT</button>
+
+ <div class="stats">
+  <span id="owned">Бизнесов: 0</span>
+  <span id="level">Уровень: 1</span>
+ </div>
+</div>
+
+<p class="desc" id="saveStatus">
+ Прогресс города сохраняется на устройстве.
+ Баланс профиля в Supabase пока ведётся отдельно.
+</p>
+
+<div class="section">🏗️ Предприятия</div>
+
+<div id="businesses"></div>
+
+<div class="profile">
+ <b>💡 Как играть</b>
+ <p class="desc">
+  Зарабатывай CT, покупай предприятия
+  и развивай собственный город.
+  Предприятия приносят прибыль даже
+  во время отсутствия до 8 часов.
+ </p>
+</div>
+
+<div class="footer">
+ CITY TYCOON<br>
+ ТВОЙ ГОРОД — ТВОИ ПРАВИЛА
+</div>
+
 </main>
+
 <script>
-const businesses=[
- {id:'coffee',name:'Кофейня',emoji:'☕',price:100,rate:2,desc:'Маленькая кофейня на углу'},
- {id:'shop',name:'Магазин',emoji:'🏪',price:350,rate:7,desc:'Продукты и товары каждый день'},
- {id:'carwash',name:'Автомойка',emoji:'🚗',price:900,rate:20,desc:'Чистые машины — стабильная прибыль'},
- {id:'restaurant',name:'Ресторан',emoji:'🍽️',price:2500,rate:55,desc:'Популярное место в центре'},
- {id:'hotel',name:'Отель',emoji:'🏨',price:7000,rate:160,desc:'Гости приезжают со всего города'},
- {id:'tower',name:'Бизнес-центр',emoji:'🏙️',price:20000,rate:500,desc:'Большая недвижимость и большие доходы'}
+const $ = id => document.getElementById(id);
+
+const API =
+ "https://qfcltyzzcjedighkjohc.supabase.co/functions/v1/telegram-auth";
+
+const businesses = [
+ {
+  id:"coffee",
+  name:"Кофейня",
+  emoji:"☕",
+  price:100,
+  rate:2
+ },
+ {
+  id:"shop",
+  name:"Магазин",
+  emoji:"🏪",
+  price:350,
+  rate:7
+ },
+ {
+  id:"carwash",
+  name:"Автомойка",
+  emoji:"🚗",
+  price:900,
+  rate:20
+ },
+ {
+  id:"restaurant",
+  name:"Ресторан",
+  emoji:"🍽️",
+  price:2500,
+  rate:55
+ },
+ {
+  id:"hotel",
+  name:"Отель",
+  emoji:"🏨",
+  price:7000,
+  rate:160
+ },
+ {
+  id:"tower",
+  name:"Бизнес-центр",
+  emoji:"🏙️",
+  price:20000,
+  rate:500
+ }
 ];
-let state={money:500,owned:{},last:Date.now()};
-try{const saved=JSON.parse(localStorage.getItem('cityTycoonSave'));if(saved&&typeof saved.money==='number')state={...state,...saved}}catch(e){}
-function rate(){return businesses.reduce((s,b)=>s+(state.owned[b.id]||0)*b.rate,0)}
-function fmt(n){return Math.floor(n).toLocaleString('ru-RU')}
-function save(){state.last=Date.now();localStorage.setItem('cityTycoonSave',JSON.stringify(state))}
-function render(){
- document.getElementById('money').textContent='₽'+fmt(state.money);
- document.getElementById('income').textContent='+₽'+fmt(rate())+' / сек';
- document.getElementById('owned').textContent='Бизнесов: '+Object.values(state.owned).reduce((a,b)=>a+b,0);
- document.getElementById('level').textContent='Уровень города: '+(1+Math.floor(Object.values(state.owned).reduce((a,b)=>a+b,0)/3));
- document.getElementById('businesses').innerHTML=businesses.map(b=>{let count=state.owned[b.id]||0;let cost=Math.floor(b.price*Math.pow(1.17,count));return `<div class="business"><div class="emoji">${b.emoji}</div><div class="info"><div class="name">${b.name} <span class="tag">×${count}</span></div><div class="desc">${b.desc}</div><div class="desc">Доход: +₽${b.rate}/сек</div></div><div><div class="price">₽${fmt(cost)}</div><button class="buy" onclick="buy('${b.id}')" ${state.money<cost?'disabled':''}>Купить</button></div></div>`}).join('');
- document.getElementById('work').disabled=false;
+
+let state = {
+ money:500,
+ owned:{},
+ last:Date.now()
+};
+
+const saveKey = "cityTycoonSave";
+let canSave = true;
+
+try {
+ const raw = localStorage.getItem(saveKey);
+
+ if(raw !== null){
+  const saved = JSON.parse(raw);
+
+  if(
+   !Number.isFinite(saved?.money) ||
+   saved.money < 0 ||
+   !saved.owned ||
+   typeof saved.owned !== "object" ||
+   !Number.isFinite(saved.last) ||
+   !Object.values(saved.owned).every(
+    n => Number.isSafeInteger(n) && n >= 0
+   )
+  ){
+   throw new Error("Invalid save");
+  }
+
+  if(!localStorage.getItem("cityTycoonBackup")){
+   localStorage.setItem("cityTycoonBackup",raw);
+  }
+
+  state = saved;
+ }
+} catch(e){
+ canSave = false;
+ $("saveStatus").textContent =
+ "Не удалось загрузить сохранение. Старые данные не заменены.";
 }
-function buy(id){let b=businesses.find(x=>x.id===id),count=state.owned[id]||0,cost=Math.floor(b.price*Math.pow(1.17,count));if(state.money>=cost){state.money-=cost;state.owned[id]=count+1;save();render()}}
-document.getElementById('work').addEventListener('click',()=>{state.money+=25;save();render()});
-let offline=Math.min(8*3600,Math.max(0,(Date.now()-(state.last||Date.now()))/1000));state.money+=offline*rate();save();render();
-setInterval(()=>{state.money+=rate();render()},1000);
-</script></body></html>
+
+function format(number){
+ return Math.floor(number).toLocaleString("ru-RU");
+}
+
+function income(){
+ return businesses.reduce((sum,b)=>{
+  return sum + (state.owned[b.id] || 0) * b.rate;
+ },0);
+}
+
+function accrue(){
+ const now = Date.now();
+
+ const seconds = Math.min(
+  28800,
+  Math.max(0,(now-state.last)/1000)
+ );
+
+ state.money += seconds * income();
+ state.last = now;
+}
+
+function save(){
+ if(!canSave)return;
+
+ try{
+  localStorage.setItem(
+   saveKey,
+   JSON.stringify(state)
+  );
+ }catch(e){
+  $("saveStatus").textContent =
+  "Ошибка сохранения на устройстве.";
+ }
+}
+
+function render(){
+ $("money").textContent =
+ format(state.money)+" CT";
+
+ $("income").textContent =
+ "+"+format(income())+" CT / сек";
+
+ const total = Object.values(state.owned)
+ .reduce((a,b)=>a+b,0);
+
+ $("owned").textContent =
+ "Бизнесов: "+total;
+
+ $("level").textContent =
+ "Уровень: "+(1+Math.floor(total/3));
+
+ businesses.forEach(b=>{
+  const count = state.owned[b.id] || 0;
+  const cost = Math.floor(
+   b.price*Math.pow(1.17,count)
+  );
+
+  $("count-"+b.id).textContent =
+  "Куплено: "+count;
+
+  $("price-"+b.id).textContent =
+  format(cost)+" CT";
+
+  $("buy-"+b.id).disabled =
+  state.money < cost;
+ });
+}
+
+function buy(id){
+ const b = businesses.find(x=>x.id===id);
+ if(!b)return;
+
+ accrue();
+
+ const count = state.owned[id] || 0;
+ const cost = Math.floor(
+  b.price*Math.pow(1.17,count)
+ );
+
+ if(state.money>=cost){
+  state.money-=cost;
+  state.owned[id]=count+1;
+  save();
+ }
+
+ render();
+}
+
+$("businesses").innerHTML =
+ businesses.map(b=>`
+ <div class="business">
+  <div class="icon">${b.emoji}</div>
+
+  <div class="info">
+   <div class="name">${b.name}</div>
+   <div class="desc">
+    +${b.rate} CT / сек
+   </div>
+   <div class="desc" id="count-${b.id}"></div>
+  </div>
+
+  <div class="purchase">
+   <div class="price" id="price-${b.id}"></div>
+   <button id="buy-${b.id}"
+    onclick="buy('${b.id}')">
+    Купить
+   </button>
+  </div>
+ </div>
+ `).join("");
+
+$("work").onclick = ()=>{
+ accrue();
+ state.money+=25;
+ save();
+ render();
+};
+
+async function telegramLogin(){
+ const tg = window.Telegram?.WebApp;
+
+ $("retry").hidden=true;
+
+ if(!tg || !tg.initData){
+  $("player").textContent="👤 Гость";
+  $("status").textContent=
+  "Для входа открой игру через Telegram.";
+  return;
+ }
+
+ tg.ready();
+ tg.expand();
+
+ $("status").textContent=
+ "Проверяем аккаунт Telegram...";
+
+ const controller = new AbortController();
+ const timeout = setTimeout(
+  ()=>controller.abort(),12000
+ );
+
+ try{
+  const response = await fetch(API,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+    initData:tg.initData
+   }),
+   signal:controller.signal
+  });
+
+  if(response.status===401){
+   $("player").textContent="👤 Вход не подтверждён";
+   $("status").textContent=
+   "Закрой игру и открой её снова через Telegram.";
+   return;
+  }
+
+  if(!response.ok){
+   throw new Error("Server error");
+  }
+
+  const data = await response.json();
+
+  if(!data.success || !data.player?.id){
+   throw new Error("Invalid profile");
+  }
+
+  const player = data.player;
+
+  $("player").textContent=
+  "👤 "+(player.username || "Игрок");
+
+  $("status").textContent=
+  "✅ Telegram подключён";
+
+  $("status").style.color="#65efb5";
+
+  $("cloudBalance").textContent=
+  "💰 Баланс профиля: "+
+  format(player.balance)+" CT";
+
+ }catch(error){
+  $("player").textContent="👤 Локальный режим";
+  $("status").textContent=
+  "Не удалось подключиться к серверу.";
+
+  $("retry").hidden=false;
+ }finally{
+  clearTimeout(timeout);
+ }
+}
+
+$("retry").onclick=telegramLogin;
+
+function checkpoint(){
+ accrue();
+ save();
+ render();
+}
+
+checkpoint();
+
+setInterval(()=>{
+ accrue();
+ render();
+},1000);
+
+setInterval(save,10000);
+
+document.addEventListener(
+ "visibilitychange",
+ checkpoint
+);
+
+window.addEventListener(
+ "pagehide",
+ checkpoint
+);
+
+telegramLogin();
+</script>
+
+</body>
+</html>
